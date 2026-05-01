@@ -21,3 +21,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "CoursesHub"
 include(":app")
+include(":core-ui")
+include(":core-network")
+include(":core-database")
+include(":feature-login")
+include(":feature-courses")
