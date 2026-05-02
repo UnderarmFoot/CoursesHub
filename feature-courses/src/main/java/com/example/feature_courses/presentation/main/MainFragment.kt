@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.feature_courses.databinding.FragmentMainBinding
 import com.example.feature_courses.di.CoursesComponentViewModel
 import com.example.feature_courses.presentation.adapter.CoursesAdapter
+import com.example.feature_courses.presentation.viewmodel.CoursesViewModelFactory
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -26,7 +27,7 @@ class MainFragment : Fragment() {
         }
 
     @Inject
-    lateinit var viewModelFactory: MainViewModelFactory
+    lateinit var viewModelFactory: CoursesViewModelFactory
 
     private lateinit var viewModel: MainViewModel
     private lateinit var coursesAdapter: CoursesAdapter
