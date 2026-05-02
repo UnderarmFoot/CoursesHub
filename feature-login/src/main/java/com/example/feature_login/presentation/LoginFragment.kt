@@ -11,12 +11,16 @@ import android.view.ViewGroup
 import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import com.example.feature_login.databinding.FragmentLoginBinding
+import com.example.feature_login.validation.CyrillicInputFilter
+import com.example.feature_login.validation.EmailValidator
 
 class LoginFragment : Fragment() {
 
     interface Listener {
         fun onLoginSuccess()
     }
+
+    private val emailValidator = EmailValidator()
 
     private var listener: Listener? = null
 
@@ -59,6 +63,9 @@ class LoginFragment : Fragment() {
     }
 
     private fun setupInputs() {
+        binding.emailEditText.filters =
+            binding.emailEditText.filters + CyrillicInputFilter
+
         binding.emailEditText.addTextChangedListener(textWatcher)
         binding.passwordEditText.addTextChangedListener(textWatcher)
     }
@@ -78,11 +85,11 @@ class LoginFragment : Fragment() {
     }
 
     private fun updateLoginButtonState() {
-        val email = binding.emailEditText.text?.toString().orEmpty()
+        val email = binding.emailEditText.text?.toString().orEmpty().trim()
         val password = binding.passwordEditText.text?.toString().orEmpty()
 
         binding.loginButton.isEnabled =
-            email.isNotBlank() && password.isNotBlank()
+            emailValidator.isValid(email) && password.isNotBlank()
     }
 
     private fun openUrl(url: String) {
