@@ -1,4 +1,4 @@
-package com.example.courseshub
+package com.example.courseshub.presentation
 
 import android.app.Application
 import com.example.courseshub.di.AppComponent
