@@ -8,5 +8,4 @@
     <string name="price_format">%1$s ₽</string>
     <string name="favorites_title">Избранное</string>
     <string name="favorites_empty">Пока нет избранных курсов</string>
-    <string name="account_title">Аккаунт</string>
 </resources>

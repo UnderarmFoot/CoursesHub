@@ -5,7 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import com.example.feature_courses.R
+import com.example.courseshub.R
 
 class AccountFragment : Fragment() {
 
