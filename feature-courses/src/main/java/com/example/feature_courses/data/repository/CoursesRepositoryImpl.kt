@@ -1,6 +1,7 @@
 package com.example.feature_courses.data.repository
 
 import com.example.core_database.dao.CoursesDao
+import com.example.core_database.entity.FavoriteCourseEntity
 import com.example.core_network.api.CoursesApi
 import com.example.feature_courses.data.mapper.toDomain
 import com.example.feature_courses.data.mapper.toEntity
@@ -29,10 +30,25 @@ class CoursesRepositoryImpl @Inject constructor(
 
     override suspend fun syncCourses() {
         val response = coursesApi.getCourses()
-        val entities = response.courses.map { it.toEntity() }
 
-        coursesDao.insertCourses(entities)
+        val existingCourseIds = coursesDao.getCourseIds().toSet()
+
+        val courseEntities = response.courses.map { it.toEntity() }
+
+        val initialFavorites = response.courses
+            .filter { dto ->
+                dto.hasLike && dto.id !in existingCourseIds
+            }
+            .map { dto ->
+                FavoriteCourseEntity(courseId = dto.id)
+            }
+
+        coursesDao.syncCourses(
+            courses = courseEntities,
+            initialFavorites = initialFavorites
+        )
     }
+
 
     override suspend fun toggleFavorite(courseId: Int, hasLike: Boolean) {
         coursesDao.updateLikeStatus(courseId, hasLike)

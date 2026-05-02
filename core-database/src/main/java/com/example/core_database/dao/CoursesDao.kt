@@ -47,14 +47,29 @@ interface CoursesDao {
     )
     fun observeFavoriteCourses(): Flow<List<CourseWithFavoriteEntity>>
 
+    @Query("SELECT id FROM courses")
+    suspend fun getCourseIds(): List<Int>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCourses(courses: List<CourseEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addFavorites(favorites: List<FavoriteCourseEntity>)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun addFavorite(favorite: FavoriteCourseEntity)
 
     @Query("DELETE FROM favorite_courses WHERE courseId = :courseId")
     suspend fun removeFavorite(courseId: Int)
+
+    @Transaction
+    suspend fun syncCourses(
+        courses: List<CourseEntity>,
+        initialFavorites: List<FavoriteCourseEntity>
+    ) {
+        insertCourses(courses)
+        addFavorites(initialFavorites)
+    }
 
     @Transaction
     suspend fun updateLikeStatus(courseId: Int, hasLike: Boolean) {

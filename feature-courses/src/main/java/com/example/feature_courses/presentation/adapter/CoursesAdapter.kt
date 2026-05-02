@@ -24,9 +24,16 @@ class CoursesAdapter(
 
     override fun getItemViewType(position: Int): Int {
         val item = getItem(position)
-        return delegates.indexOfFirst { delegate ->
+
+        val viewType = delegates.indexOfFirst { delegate ->
             delegate.isForViewType(item)
         }
+
+        require(viewType != DELEGATE_NOT_FOUND) {
+            "No adapter delegate found for item: ${item::class.java.simpleName}"
+        }
+
+        return viewType
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -58,5 +65,9 @@ class CoursesAdapter(
         ): Boolean {
             return oldItem == newItem
         }
+    }
+
+    companion object {
+        private const val DELEGATE_NOT_FOUND = -1
     }
 }
