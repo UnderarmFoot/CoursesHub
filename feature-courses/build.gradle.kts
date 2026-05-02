@@ -45,6 +45,7 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.material)
+    implementation(libs.blurview)
     implementation(libs.dagger)
     kapt(libs.dagger.compiler)
     implementation(project(":core-ui"))
