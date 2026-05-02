@@ -1,14 +1,21 @@
 package com.example.feature_courses.presentation.main
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.feature_courses.databinding.FragmentMainBinding
-import com.example.feature_courses.domain.model.Course
+import com.example.feature_courses.di.CoursesComponentViewModel
 import com.example.feature_courses.presentation.adapter.CoursesAdapter
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 class MainFragment : Fragment() {
 
@@ -18,7 +25,18 @@ class MainFragment : Fragment() {
             "Binding is not initialized or already cleared"
         }
 
+    @Inject
+    lateinit var viewModelFactory: MainViewModelFactory
+
+    private lateinit var viewModel: MainViewModel
     private lateinit var coursesAdapter: CoursesAdapter
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        ViewModelProvider(this)[CoursesComponentViewModel::class.java]
+            .coursesComponent
+            .inject(this)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -32,15 +50,23 @@ class MainFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        viewModel = ViewModelProvider(this, viewModelFactory)[MainViewModel::class.java]
+
         setupRecyclerView()
+        observeState()
         setupClicks()
-        renderCourses()
+    }
+
+    private fun setupClicks() {
+        binding.sortButton.setOnClickListener {
+            viewModel.onSortClick()
+        }
     }
 
     private fun setupRecyclerView() {
         coursesAdapter = CoursesAdapter(
-            onFavoriteClick = {
-                //TODO
+            onFavoriteClick = { course ->
+                viewModel.onFavoriteClick(course)
             }
         )
 
@@ -50,18 +76,23 @@ class MainFragment : Fragment() {
         }
     }
 
-    private fun setupClicks() {
-        binding.sortButton.setOnClickListener {
-            //TODO
-        }
-
-        binding.filterButton.setOnClickListener {
-            //TODO
+    private fun observeState() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect { state ->
+                    renderState(state)
+                }
+            }
         }
     }
 
-    private fun renderCourses() {
-        coursesAdapter.submitCourses(mockCourses)
+    private fun renderState(state: MainUiState) = with(binding) {
+        progressBar.visibility = if (state.isLoading) View.VISIBLE else View.GONE
+
+        errorTextView.visibility = if (state.error != null) View.VISIBLE else View.GONE
+        errorTextView.text = state.error.orEmpty()
+
+        coursesAdapter.submitCourses(state.courses)
     }
 
     override fun onDestroyView() {
@@ -72,38 +103,5 @@ class MainFragment : Fragment() {
 
     companion object {
         fun newInstance(): MainFragment = MainFragment()
-
-        private val mockCourses = listOf(
-            Course(
-                id = 1,
-                title = "Java-разработчик с нуля",
-                text = "Освойте backend-разработку и программирование на Java, фреймворки Spring и Maven.",
-                price = "999",
-                rate = "4.9",
-                startDate = "2024-05-22",
-                hasLike = false,
-                publishDate = "2024-05-01"
-            ),
-            Course(
-                id = 2,
-                title = "3D-дженералист",
-                text = "Научитесь создавать 3D-модели, работать с текстурами, освещением и анимацией.",
-                price = "12 000",
-                rate = "4.8",
-                startDate = "2024-06-10",
-                hasLike = true,
-                publishDate = "2024-04-15"
-            ),
-            Course(
-                id = 3,
-                title = "Python-разработчик",
-                text = "Изучите Python, базы данных, API и основы backend-разработки.",
-                price = "8 999",
-                rate = "4.7",
-                startDate = "2024-07-01",
-                hasLike = false,
-                publishDate = "2024-03-20"
-            )
-        )
     }
 }

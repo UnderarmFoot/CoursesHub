@@ -37,7 +37,6 @@ class CourseViewHolder(
         bindBookmarkState(course)
 
         likeButton.setOnClickListener {
-            // TODO: connect favorite toggle when ViewModel is added
             onFavoriteClick(course)
         }
     }

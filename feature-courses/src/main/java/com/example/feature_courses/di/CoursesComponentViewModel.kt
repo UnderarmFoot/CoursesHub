@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 
 class CoursesComponentViewModel : ViewModel() {
 
-//    val coursesComponent: CoursesComponent by lazy {
-//        DaggerMainComponent.factory().create(CoursesDepsProvider.deps)
-//    }
+    val coursesComponent: CoursesComponent by lazy {
+        DaggerCoursesComponent.factory().create(CoursesDepsProvider.deps)
+    }
 }
